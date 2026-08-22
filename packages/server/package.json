@@ -2,7 +2,23 @@
 	"name": "@wiklite/server",
 	"version": "0.1.0",
 	"private": true,
-	"description": "Fastify server: REST + WebSocket API, static web UI serving (built in S8/S9)",
+	"description": "Local server: REST + WS API over a markdown vault, chokidar watcher, wiklite CLI",
 	"license": "AGPL-3.0-or-later",
-	"type": "module"
+	"type": "module",
+	"main": "./dist/cli.js",
+	"bin": {
+		"wiklite": "./dist/cli.js"
+	},
+	"scripts": {
+		"build": "tsc -p tsconfig.json",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@fastify/static": "^8.2.0",
+		"@fastify/websocket": "^11.2.0",
+		"@wiklite/core": "workspace:*",
+		"chokidar": "^4.0.3",
+		"fastify": "^5.6.1",
+		"zod": "^4.1.5"
+	}
 }

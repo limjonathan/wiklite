@@ -2,6 +2,50 @@
 
 All notable changes to wiklite. Format: dated entries, conventional-commit style.
 
+## 2026-08-22 (S7/S8/S9)
+
+### S9 — CLI + runtime (`feat`)
+
+- `cli.ts`: `wiklite serve <vault> [--port]` — argv validation via parseVaultConfig,
+  binds 127.0.0.1 only (Tailscale-only exposure policy applies for remote use),
+  SIGINT/SIGTERM graceful shutdown; `bootstrap()` exported for embedding/tests
+- bin wiring: `wiklite` → dist/cli.js
+
+### S8 — HTTP API (`feat`)
+
+- `http-server.ts`: Fastify 5 REST surface — health/stats/tree, note
+  GET/POST/PUT/DELETE (`?id=` query form), search/suggest, backlinks, graph,
+  WS `/ws` (hello on connect, index-delta broadcast)
+- zod request validation (query+body); typed error mapping: NotePathError→400,
+  NotFound→404, Conflict→409, internal→500 without detail leakage
+- @fastify/static serves web/dist when present (SPA ready for Phase 3)
+- VaultService auto-publishes deltas to subscribers (API writes included)
+
+### S7 — Watcher + fs adapter (`feat`)
+
+- `node-vault-fs.ts`: Node adapter for the core `VaultFs` port + write/delete ops;
+  containment guard rejects traversal before any fs call; manual pruned walk
+  honors ignore patterns (never descends into .git etc.)
+- `watcher.ts`: chokidar v4 watcher — function-based ignore matching,
+  awaitWriteFinish(100ms), last-event-wins coalescing map flushed every 150ms;
+  **exposes `ready` promise** so consumers never race initial scan
+  (root-caused: pre-ready writes were swallowed as suppressed-initial adds)
+- `vault-service.ts`: orchestrates notes/LinkIndex/SearchService; initialize,
+  applyUpsert/applyRemoval (delta events carry removedLinkIds for client cache
+  purge), save/create/delete with conflict semantics, tree/graph/search/stats
+
+### Deps
+
+- server += fastify@5, @fastify/websocket@11, @fastify/static@8, chokidar@4, zod
+- root devDeps += tsx; typecheck/test scripts build core dist first (workspace
+  types resolve through package exports)
+
+### Verification
+
+- `pnpm lint` ✓ · `pnpm typecheck` (core+server) ✓ · `pnpm test` ✓ **113/113**
+- Live smoke: `wiklite serve` fixture vault — create/edit/delete while running;
+  stats/graph/backlinks/search all reflected within ~250ms of fs change
+
 ## 2026-08-22 (S5/S6)
 
 ### S5 — Link index + resolver (`feat`)
