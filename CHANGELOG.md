@@ -2,6 +2,35 @@
 
 All notable changes to wiklite. Format: dated entries, conventional-commit style.
 
+## 2026-08-22 (S5/S6)
+
+### S5 — Link index + resolver (`feat`)
+
+- `link-index.ts`: incremental `LinkIndex` — notesById/rawForward patched per
+  delta; backward/unresolved/graph tables rebuilt lazily via dirty flag
+  (order-independent resolution regardless of scan/delta arrival order)
+- Resolution precedence: exact id (with implicit `.md`) → case-insensitive full
+  path → deterministic basename winner (shortest path, then lexicographic) →
+  unresolved; traversal targets rejected
+- `BacklinkEntry` snippets extracted from source body at link line (≤160 chars)
+- `graph()`: nodes {id,title,folder,tags} + deduped resolved edges, self-links skipped
+- types: GraphNode / GraphEdge / GraphData contracts for the future Sigma view
+
+### S6 — Search service (`feat`)
+
+- `search-service.ts`: MiniSearch wrapper — fields title/headings/body,
+  title boost ×3, prefix + fuzzy(0.2), stored titles for instant hits
+- Incremental lifecycle: rebuild / upsert (discard+add replace) / remove with
+  known-id guard; blank-query short-circuit; `suggest()` for palette completions
+
+### Deps
+
+- core += minisearch ^7
+
+### Verification
+
+- `pnpm lint` ✓ · `pnpm typecheck` ✓ · `pnpm test` ✓ **81/81**
+
 ## 2026-08-22 (S3/S4)
 
 ### S4 — Wikilink parser (`feat`)

@@ -65,3 +65,20 @@ export type ServerEvent =
 			readonly removedLinkIds: readonly string[]
 	  }
 	| { readonly type: "vault-error"; readonly message: string }
+
+export interface GraphNode {
+	readonly id: NoteId
+	readonly title: string
+	readonly folder: string
+	readonly tags: readonly string[]
+}
+
+export interface GraphEdge {
+	readonly sourceId: NoteId
+	readonly targetId: NoteId
+}
+
+export interface GraphData {
+	readonly nodes: readonly GraphNode[]
+	readonly edges: readonly GraphEdge[]
+}
