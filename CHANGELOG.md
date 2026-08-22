@@ -2,6 +2,19 @@
 
 All notable changes to wiklite. Format: dated entries, conventional-commit style.
 
+## 2026-08-22 (README + publish)
+
+### docs — README beautified (`docs`)
+
+- Hero screenshot (editor three-pane) + graph screenshot in `docs/screenshots/`
+- Centered header with badges (CI, AGPL license, node ≥22)
+- "Why" positioning vs Logseq/Foam/SiYuan, feature table, quickstart,
+  keyboard shortcuts, ASCII architecture diagram, roadmap checkboxes
+
+### chore — GitHub remote (`chore`)
+
+- Public repo `limjonathan/wiklite`, pushed main + tags
+
 ## 2026-08-22 (S10–S15 web UI slice)
 
 ### S14 — Graph view (`feat`)
