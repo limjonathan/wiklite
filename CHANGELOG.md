@@ -2,6 +2,61 @@
 
 All notable changes to wiklite. Format: dated entries, conventional-commit style.
 
+## 2026-08-22 (S10–S15 web UI slice)
+
+### S14 — Graph view (`feat`)
+
+- `GraphPage.tsx`: Sigma.js v3 WebGL renderer over graphology; forceatlas2
+  layout (200 iters, barnesHut >500 nodes), folder-hue node coloring,
+  click-node→navigate; graceful empty-graph handling
+
+### S12 — Command palette + search (`feat`)
+
+- `CommandPalette.tsx`: Ctrl/Cmd+K overlay — fuzzy file jump (client-side
+  subsequence scorer), commands (new note / graph / theme), create-note-from-query
+- `lib/fuzzy.ts`: position-weighted scorer + filter with unit tests
+
+### S13 — Backlinks rail (`feat`)
+
+- `BacklinksRail.tsx`: incoming links w/ source+snippet, outgoing links
+  (unresolved styled red, click→create-or-open)
+
+### S11 — CM6 editor (`feat`)
+
+- `setup-editor.ts`: markdown GFM, wikilink decorations via StateField
+  (resolved=accent underline / unresolved=dashed danger), click-to-open via
+  domEventHandlers, `[[` autocomplete sourced from known-index StateEffect,
+  Mod-s save + 800ms autosave, line wrapping, history
+- `wikilink-ranges.ts`: pure link scanner + case-insensitive resolver
+  (exact path → basename), fully unit-tested
+
+### S10/S15 — Shell + note ops (`feat`)
+
+- Vite 7 + React 19 scaffold: hash router (#/note/<id>, #/graph), dark/light
+  theme w/ persistence, sidebar tree w/ client-side filter, topbar status dot
+  (WS live/offline) + save-state indicator
+- `api/client.ts`: typed fetch wrapper (ApiError w/ status), WS connect with
+  exponential-backoff reconnect
+- `state/vault.tsx`: VaultProvider — summaries seeded from tree (fix: were only
+  fed by deltas), delta application, current-note lifecycle, createAndOpen syncs hash
+- NotePage drives openNote on route change; editor remounts per note
+
+### Bugfixes found via live browser verification (Playwright MCP)
+
+1. **Stale bundle cache** — fastify-static served index.html with default
+   caching; browser kept running old JS. Fix: `Cache-Control: no-cache` for HTML.
+2. **Summaries never initialized from tree** — resolver started empty so every
+   wikilink resolved as unresolved → clicking created duplicates.
+3. **createAndOpen didn't update the hash** — route stayed on old note and
+   NotePage immediately navigated back.
+
+### Verification
+
+- `pnpm lint` ✓ · `pnpm typecheck` ✓ · `pnpm test` ✓ **124/124**
+- Live browser E2E by hand: open→edit autosave path wired, link navigation,
+  create-on-click (file created server-side, tree updated live), palette jump,
+  graph render. Screenshots captured.
+
 ## 2026-08-22 (S7/S8/S9)
 
 ### S9 — CLI + runtime (`feat`)

@@ -2,7 +2,31 @@
 	"name": "@wiklite/web",
 	"version": "0.1.0",
 	"private": true,
-	"description": "Web UI: CodeMirror editor, command palette, backlinks panel, Sigma graph view (built in S10-S15)",
+	"description": "Web UI: CodeMirror editor, command palette, backlinks panel, Sigma graph view",
 	"license": "AGPL-3.0-or-later",
-	"type": "module"
+	"type": "module",
+	"scripts": {
+		"build": "tsc --noEmit -p tsconfig.json && vite build",
+		"dev": "vite"
+	},
+	"dependencies": {
+		"@codemirror/autocomplete": "^6.18.6",
+		"@codemirror/commands": "^6.8.1",
+		"@codemirror/lang-markdown": "^6.3.2",
+		"@codemirror/language": "^6.11.0",
+		"@codemirror/state": "^6.5.2",
+		"@codemirror/view": "^6.36.8",
+		"codemirror": "^6.0.2",
+		"graphology": "^0.26.0",
+		"graphology-layout-forceatlas2": "^0.10.1",
+		"react": "^19.2.0",
+		"react-dom": "^19.2.0",
+		"sigma": "^3.0.2"
+	},
+	"devDependencies": {
+		"@types/react": "^19.2.0",
+		"@types/react-dom": "^19.2.0",
+		"@vitejs/plugin-react": "^5.0.0",
+		"vite": "^7.1.0"
+	}
 }

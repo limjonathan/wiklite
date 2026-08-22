@@ -57,8 +57,8 @@ CI: `.github/workflows/ci.yml` runs lint → typecheck → test with coverage on
 - [x] S3 note parsing + ignore rules · S4 wikilink parser
 - [x] S5 link index · S6 search service
 - [x] S7 watcher deltas · S8 Fastify API · S9 WS + CLI bin
-- [ ] S10 web shell · S11 CM6 editor · S12 palette+search · S13 backlinks rail · S14 graph view · S15 note ops
-- [ ] S16 Playwright E2E · S17 security pass · S18 docs/packaging v0.1.0
+- [x] S10 web shell · S11 CM6 editor · S12 palette+search · S13 backlinks rail · S14 graph view · S15 create-on-click
+- [ ] S16 Playwright E2E suite · S17 security pass · S18 docs/packaging v0.1.0
 
 ## Session-start token-saving workflow
 

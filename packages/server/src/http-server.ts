@@ -42,7 +42,9 @@ export interface HttpServerOptions {
 }
 
 export async function buildServer(options: HttpServerOptions): Promise<FastifyInstance> {
-	const app = Fastify({ logger: false })
+	const app = Fastify({
+		logger: process.env.WIKLITE_LOG === "1",
+	})
 
 	app.setErrorHandler((error, request, reply) => {
 		if (error instanceof NoteNotFoundError) return reply.status(404).send({ error: error.message })
@@ -52,12 +54,19 @@ export async function buildServer(options: HttpServerOptions): Promise<FastifyIn
 		return reply.status(500).send({ error: "internal server error" })
 	})
 
-	void app.register(websocket)
+	await app.register(websocket)
 	registerRoutes(app, options)
 
 	const webDistDir = options.webDistDir === undefined ? defaultWebDistDir() : options.webDistDir
 	if (webDistDir !== null && nodeFs.existsSync(webDistDir)) {
-		await app.register(fastifyStatic, { root: path.resolve(webDistDir) })
+		await app.register(fastifyStatic, {
+			root: path.resolve(webDistDir),
+			setHeaders: (reply, pathname) => {
+				if (pathname.endsWith(".html")) {
+					reply.setHeader("Cache-Control", "no-cache")
+				}
+			},
+		})
 	}
 
 	return app
