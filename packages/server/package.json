@@ -1,0 +1,8 @@
+{
+	"name": "@wiklite/server",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Fastify server: REST + WebSocket API, static web UI serving (built in S8/S9)",
+	"license": "AGPL-3.0-or-later",
+	"type": "module"
+}
