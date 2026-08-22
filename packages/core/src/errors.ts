@@ -8,3 +8,5 @@ export class WikliteError extends Error {
 export class ConfigValidationError extends WikliteError {}
 
 export class NotePathError extends WikliteError {}
+
+export class NoteParseError extends WikliteError {}
