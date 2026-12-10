@@ -55,6 +55,9 @@ node packages/server/dist/cli.js serve ~/MyVault --port 8080
 > Any folder of `.md` files works as a vault. Existing Obsidian vaults are
 > read happily — `.obsidian/` is ignored automatically.
 
+New here? Drop [`docs/seed-note.md`](docs/seed-note.md) into your vault. It
+documents every feature and demonstrates each one live as you read it.
+
 ## Keyboard shortcuts
 
 | Keys               | Action                                                     |

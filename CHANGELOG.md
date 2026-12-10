@@ -2,6 +2,30 @@
 
 All notable changes to wiklite. Format: dated entries, conventional-commit style.
 
+## 2026-12-10 (seed note)
+
+### docs — `docs/seed-note.md` (`docs`)
+
+- Vault-ready note documenting every capability, written to demo itself: the
+  features it describes are exercised on the page
+- Covers writing/autosave, wikilink syntax + resolution order, palette search,
+  backlinks, graph view, file/git model, keyboard map, HTTP API, and an explicit
+  **Limitations** section (embeds unrendered, no mobile layout, localhost-only,
+  no rename-rewrite, heading anchors not scrolled, typo tolerance by length)
+- Two accuracy fixes made during verification: removed a `[[#Linking]]` example
+  (heading-only links are plain text, not supported) and softened
+  `[[Note#Heading]]` from "link to a heading" to "names a heading"
+- Screenshot at `docs/screenshots/seed-note.png`; README links the note
+
+### Verification
+
+- Rendered in the running app: 11 h2 sections, 4 tables, 2 code blocks,
+  blockquote, wikilink anchors, 3 tag chips (#wiklite #guide #demo)
+- Confirmed code fences are not linkified (`[[not-a-link-inside-code]]` stayed
+  literal) and backticked syntax in the docs is not indexed — the note yields
+  exactly 2 real links, both intentionally unresolved
+- `q=demo` finds the note via its inline tag
+
 ## 2026-12-10 (P0 — honesty gaps closed)
 
 ### feat — full-text search reachable from the UI (`feat`)
