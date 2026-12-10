@@ -40,10 +40,13 @@ pnpm test:watch       # vitest watch mode
 pnpm lint             # biome check .
 pnpm lint:fix         # biome check --write .
 pnpm typecheck        # tsc --noEmit over packages/core (extend as packages land)
-pnpm build            # pnpm -r build
+pnpm build            # workspace builds + bundles dist/cli.js and dist/web
+pnpm test:coverage    # vitest run --coverage (thresholds enforced)
+pnpm pack             # release artifact — verify contents before publishing
 ```
 
-CI: `.github/workflows/ci.yml` runs lint → typecheck → test with coverage on node 22.
+CI: `.github/workflows/ci.yml` runs lint → typecheck → coverage tests → audit →
+build → package smoke test on node 22. `release.yml` publishes on `v*` tags.
 
 ## Conventions
 
@@ -55,6 +58,12 @@ CI: `.github/workflows/ci.yml` runs lint → typecheck → test with coverage on
 - NodeNext ESM: relative imports MUST use `.js` extensions.
 - No secrets, ever. Server binds localhost by default; remote exposure must follow the
   host Tailscale-only policy (see `~/system_documentation/network.md`).
+- Security contracts live in `packages/server/src/security.ts` (host guard +
+  headers) and `node-vault-fs.ts` (`resolveForIo` real-path containment). Do not
+  add a route that bypasses either.
+- The published artifact is the root package: `dist/cli.js` (esbuild bundle with
+  core inlined) + `dist/web`. `scripts/build-cli.mjs` must stay in sync with the
+  root `dependencies` list — anything not bundled is external and must be declared.
 
 ## Invariants (checked every step)
 
@@ -70,7 +79,8 @@ CI: `.github/workflows/ci.yml` runs lint → typecheck → test with coverage on
 - [x] S5 link index · S6 search service
 - [x] S7 watcher deltas · S8 Fastify API · S9 WS + CLI bin
 - [x] S10 web shell · S11 CM6 editor · S12 palette+search · S13 backlinks rail · S14 graph view · S15 create-on-click
-- [ ] S16 Playwright E2E suite · S17 security pass · S18 docs/packaging v0.1.0
+- [x] S17 security pass · S18 docs/packaging v0.1.0
+- [ ] S16 Playwright E2E suite
 
 ## Session-start token-saving workflow
 

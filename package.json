@@ -1,28 +1,74 @@
 {
 	"name": "wiklite",
 	"version": "0.1.0",
-	"private": true,
-	"description": "Local-first markdown wiki: backlinks, instant fuzzy search, graph view. Plain folders + git sync.",
+	"description": "Local-first markdown wiki: backlinks, full-text search, graph view. Plain folders + passive git.",
 	"license": "AGPL-3.0-or-later",
 	"type": "module",
+	"main": "./dist/cli.js",
+	"bin": {
+		"wiklite": "./dist/cli.js"
+	},
+	"files": [
+		"dist",
+		"README.md",
+		"CHANGELOG.md",
+		"LICENSE"
+	],
+	"keywords": [
+		"markdown",
+		"wiki",
+		"notes",
+		"pkm",
+		"zettelkasten",
+		"backlinks",
+		"knowledge-base",
+		"local-first",
+		"obsidian"
+	],
 	"engines": {
 		"node": ">=22"
 	},
 	"packageManager": "pnpm@11.18.0",
+	"publishConfig": {
+		"access": "public"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/limjonathan/wiklite.git"
+	},
+	"homepage": "https://github.com/limjonathan/wiklite#readme",
+	"bugs": {
+		"url": "https://github.com/limjonathan/wiklite/issues"
+	},
+	"dependencies": {
+		"@fastify/static": "^10.1.10",
+		"@fastify/websocket": "^11.3.8",
+		"chokidar": "^4.0.3",
+		"fastify": "^5.12.8",
+		"gray-matter": "^4.0.3",
+		"minisearch": "^7.2.0",
+		"picomatch": "^4.0.5",
+		"zod": "^4.6.7"
+	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.2.0",
 		"@types/node": "^24.3.0",
+		"@vitest/coverage-v8": "^4.1.12",
+		"esbuild": "^0.28.2",
 		"jsdom": "^31.0.1",
 		"tsx": "^4.23.12",
 		"typescript": "^5.9.2",
-		"vitest": "^3.2.4"
+		"vitest": "^4.1.11"
 	},
 	"scripts": {
-		"build": "pnpm -r build",
+		"build": "pnpm -r build && node scripts/build-cli.mjs",
+		"build:cli": "node scripts/build-cli.mjs",
 		"test": "pnpm --filter @wiklite/core build && vitest run",
 		"test:watch": "vitest",
 		"lint": "biome check .",
 		"lint:fix": "biome check --write .",
-		"typecheck": "pnpm --filter @wiklite/core build && tsc --noEmit -p packages/core && tsc --noEmit -p packages/server"
+		"typecheck": "pnpm --filter @wiklite/core build && tsc --noEmit -p packages/core && tsc --noEmit -p packages/server",
+		"prepublishOnly": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+		"test:coverage": "pnpm --filter @wiklite/core build && vitest run --coverage"
 	}
 }

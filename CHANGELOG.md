@@ -2,6 +2,90 @@
 
 All notable changes to wiklite. Format: dated entries, conventional-commit style.
 
+## 2026-12-10 (v0.1.0 — public release)
+
+### feat — publishable npm package
+
+- root package is now the published artifact: `wiklite` with
+  `bin: { wiklite: "./dist/cli.js" }`, `files: [dist, README, CHANGELOG, LICENSE]`,
+  repository/homepage/bugs metadata and `publishConfig.access: public`
+- `scripts/build-cli.mjs` bundles the server (with `@wiklite/core` inlined) to a
+  single 119 kB `dist/cli.js` and copies the built web app to `dist/web`;
+  `pnpm build` runs it after the workspace builds
+- runtime deps moved to the root package (fastify, @fastify/static,
+  @fastify/websocket, chokidar, zod, gray-matter, minisearch, picomatch)
+- packaged tarball is 372 kB, contains no sources, tests, env files or maps
+
+### fix — `npx wiklite` exited silently
+
+- the CLI decided it was the entry point by string-matching
+  `import.meta.url` against `path.basename(process.argv[1])`, which fails when
+  launched through a `node_modules/.bin` symlink; it now compares real paths
+
+### fix — packaged app served no UI
+
+- `defaultWebDistDir` looked only in the monorepo layout; it now probes
+  `<dist>/web` (published) then `../../web/dist` (source checkout)
+
+### security — hardening pass
+
+- **DNS rebinding**: requests whose `Host` is not `localhost`, `127.0.0.1` or
+  `[::1]` get `403`; this closes the one realistic remote attack on a
+  localhost-only server
+- **symlink escape**: every read/write/delete resolves the real path of the
+  deepest existing ancestor and rejects anything outside the vault root
+  (internal symlinks still work)
+- response headers on every route: CSP (no inline script, `frame-ancestors
+  'none'`), `X-Content-Type-Options`, `X-Frame-Options: DENY`,
+  `Referrer-Policy: no-referrer`, COOP/CORP, `Permissions-Policy`
+- request body limit (2.1 MB) and note-id length cap (512) enforced before
+  routing; 4xx framework errors now return a generic body instead of internals
+- 8 new tests: host guard, security headers, oversized id/body, symlink escape
+  refused, internal symlink allowed, nested create
+
+### chore — dependency audit to zero
+
+- `@fastify/static` 8.3.0 → 10.1.10 (path traversal + route-guard advisories)
+- `fastify` 5.12.1 → 5.12.8, `zod` 4.4.3 → 4.6.7, `@fastify/websocket` →
+  11.3.8, `vitest` 3 → 4.1.12, `vite` → 7.3.7
+- pnpm overrides pin patched `ws`, `fast-uri`, `js-yaml`, `brace-expansion`,
+  `cross-spawn`, `minimatch`, `glob`, `source-map-js`
+- `pnpm audit` now reports **0 vulnerabilities** (was 3 critical / 24 high)
+
+### chore — coverage actually measured
+
+- `pnpm test -- --coverage` silently ran without coverage; added
+  `@vitest/coverage-v8@4.1.12` (matching vitest) and a `test:coverage` script
+- CI now uses it, with thresholds: core ≥90% statements / 80% branches,
+  server ≥70% / 55%
+- current: core 94.8% statements, server 75.4%
+
+### ci — release pipeline
+
+- `ci.yml` adds `pnpm audit --audit-level high`, `pnpm build`, and a real
+  package smoke test (pack → install → run the installed bin)
+- new `release.yml` on `v*` tags: verifies the tag matches `package.json`, runs
+  the gates, publishes with npm trusted publishing (OIDC, no stored token),
+  then creates a GitHub release
+
+### docs
+
+- new `SECURITY.md` — threat model, defences, known limits, private reporting
+- new `CONTRIBUTING.md` — setup, CI gates, conventions, release steps
+- README: npm install path, security section, roadmap updated, badge
+- data-URI favicon so the app makes zero failing requests under CSP
+
+### Verification
+
+- `pnpm lint` ✓ · `pnpm typecheck` ✓ · `pnpm test:coverage` ✓ **152/152** ·
+  `pnpm build` ✓ · `pnpm audit` ✓ 0 vulnerabilities
+- packed tarball installed into a clean `npm` project: `wiklite` prints usage,
+  `wiklite serve <vault>` serves the UI, `/api/health` 200, `Host: evil.example`
+  403, traversal id 400
+- browser-verified against the **packaged** build under the new CSP: note tree,
+  CM6 editor, tags, backlinks, preview with clickable wikilinks, palette content
+  search — zero console errors
+
 ## 2026-12-10 (seed note)
 
 ### docs — `docs/seed-note.md` (`docs`)

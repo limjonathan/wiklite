@@ -1,5 +1,7 @@
 #!/usr/bin/env node
+import { realpathSync } from "node:fs"
 import * as path from "node:path"
+import { fileURLToPath } from "node:url"
 
 import { parseVaultConfig, type VaultConfig } from "@wiklite/core"
 import type { FastifyInstance } from "fastify"
@@ -99,8 +101,18 @@ async function main(argv: readonly string[]): Promise<number> {
 	return 0
 }
 
-const isDirectRun =
-	process.argv[1] !== undefined && import.meta.url.endsWith(path.basename(process.argv[1]))
+function isDirectInvocation(): boolean {
+	const entry = process.argv[1]
+	if (entry === undefined) return false
+	const modulePath = fileURLToPath(import.meta.url)
+	try {
+		return realpathSync(entry) === realpathSync(modulePath)
+	} catch {
+		return path.resolve(entry) === path.resolve(modulePath)
+	}
+}
+
+const isDirectRun = isDirectInvocation()
 
 if (isDirectRun) {
 	main(process.argv.slice(2))

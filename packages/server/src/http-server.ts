@@ -7,10 +7,12 @@ import websocket from "@fastify/websocket"
 import { NotePathError, type ServerEvent, type VaultConfig } from "@wiklite/core"
 import Fastify, { type FastifyInstance } from "fastify"
 import { z } from "zod"
+import { registerHostGuard, registerSecurityHeaders } from "./security.js"
 import { NoteConflictError, NoteNotFoundError, VaultService } from "./vault-service.js"
 
 const MAX_CONTENT_LENGTH = 2_000_000
-const noteIdSchema = z.string().min(1)
+const MAX_NOTE_ID_LENGTH = 512
+const noteIdSchema = z.string().min(1).max(MAX_NOTE_ID_LENGTH)
 const saveBodySchema = z.object({ content: z.string().max(MAX_CONTENT_LENGTH) })
 const createBodySchema = z.object({
 	id: noteIdSchema,
@@ -32,7 +34,11 @@ function unwrapSocket(connection: unknown): SocketLike {
 
 function defaultWebDistDir(): string {
 	const here = path.dirname(fileURLToPath(import.meta.url))
-	return path.resolve(here, "..", "..", "web", "dist")
+	const candidates = [path.resolve(here, "web"), path.resolve(here, "..", "..", "web", "dist")]
+	for (const candidate of candidates) {
+		if (nodeFs.existsSync(candidate)) return candidate
+	}
+	return candidates[0] as string
 }
 
 export interface HttpServerOptions {
@@ -44,12 +50,20 @@ export interface HttpServerOptions {
 export async function buildServer(options: HttpServerOptions): Promise<FastifyInstance> {
 	const app = Fastify({
 		logger: process.env.WIKLITE_LOG === "1",
+		bodyLimit: MAX_CONTENT_LENGTH + 100_000,
 	})
+
+	registerSecurityHeaders(app)
+	registerHostGuard(app)
 
 	app.setErrorHandler((error, request, reply) => {
 		if (error instanceof NoteNotFoundError) return reply.status(404).send({ error: error.message })
 		if (error instanceof NoteConflictError) return reply.status(409).send({ error: error.message })
 		if (error instanceof NotePathError) return reply.status(400).send({ error: error.message })
+		const statusCode = (error as { statusCode?: number }).statusCode
+		if (typeof statusCode === "number" && statusCode >= 400 && statusCode < 500) {
+			return reply.status(statusCode).send({ error: "invalid request" })
+		}
 		request.log.error(error)
 		return reply.status(500).send({ error: "internal server error" })
 	})
@@ -63,7 +77,7 @@ export async function buildServer(options: HttpServerOptions): Promise<FastifyIn
 			root: path.resolve(webDistDir),
 			setHeaders: (reply, pathname) => {
 				if (pathname.endsWith(".html")) {
-					reply.setHeader("Cache-Control", "no-cache")
+					reply.header("Cache-Control", "no-cache")
 				}
 			},
 		})

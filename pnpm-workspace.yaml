@@ -2,5 +2,17 @@ packages:
   - packages/*
 allowBuilds:
   esbuild: true
+minimumReleaseAgeExclude:
+  - ws@8.23.2
 onlyBuiltDependencies:
   - esbuild
+
+overrides:
+  ws: ^8.23.2
+  fast-uri: ^4.2.4
+  js-yaml@3: ^3.15.2
+  brace-expansion: ^5.0.12
+  cross-spawn: ^7.1.1
+  minimatch: ^11.0.12
+  glob: ^14.0.6
+  source-map-js: ^1.2.2

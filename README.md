@@ -8,6 +8,7 @@ Plain folders of `.md` files · backlinks · instant fuzzy search · graph view
 · served from `localhost` — your notes stay yours.
 
 [![ci](https://github.com/limjonathan/wiklite/actions/workflows/ci.yml/badge.svg)](https://github.com/limjonathan/wiklite/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/wiklite.svg)](https://www.npmjs.com/package/wiklite)
 [![license](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](./LICENSE)
 [![node](https://img.shields.io/badge/node-%E2%89%A522-green.svg)](./package.json)
 
@@ -44,12 +45,15 @@ SiYuan keeps a database. **wiklite** is the missing lightweight core:
 npx wiklite serve ~/MyVault          # → http://127.0.0.1:8080
 ```
 
+Requires Node.js 22 or newer. Nothing is installed globally and no data leaves
+your machine.
+
 or from source:
 
 ```bash
 git clone https://github.com/limjonathan/wiklite && cd wiklite
 pnpm install && pnpm build
-node packages/server/dist/cli.js serve ~/MyVault --port 8080
+./dist/cli.js serve ~/MyVault --port 8080
 ```
 
 > Any folder of `.md` files works as a vault. Existing Obsidian vaults are
@@ -88,6 +92,26 @@ documents every feature and demonstrates each one live as you read it.
 | [`packages/server`](packages/server) | Fastify API, file watcher, static serving, `wiklite` CLI       |
 | [`packages/web`](packages/web)       | React SPA — editor, palette, panels, graph                     |
 
+## Security
+
+wiklite is a **single-user, localhost-only** application: the server binds
+`127.0.0.1`, has no accounts, and only touches the vault you point it at. It
+never runs `git` and never talks to a remote service.
+
+Hardening that ships today:
+
+- non-loopback `Host` headers are rejected — a web page cannot reach your vault
+  through DNS rebinding
+- note paths cannot escape the vault, including through symlinks
+- rendered markdown is sanitised (DOMPurify): no scripts, event attributes or
+  `javascript:` URLs
+- request bodies are size-capped and responses carry a strict CSP
+- CI fails on any known high/critical dependency advisory
+
+Do not expose the port publicly. For remote access put it behind a private
+network such as Tailscale. Full details and the threat model are in
+[SECURITY.md](SECURITY.md).
+
 ## Development
 
 ```bash
@@ -103,14 +127,16 @@ See [AGENTS.md](AGENTS.md) for architecture conventions and the step roadmap.
 - [x] core engine — parsing, link index, search
 - [x] local server — watcher, REST + WS, CLI
 - [x] web UI — editor, backlinks, palette, graph
+- [x] security hardening pass
+- [x] v0.1.0 packaging & release
 - [ ] Playwright E2E suite
-- [ ] security hardening pass
-- [ ] v0.1.0 packaging & release
+- [ ] heading anchors and rename-with-link-rewrite
 
 ## Contributing
 
-Issues and PRs welcome — conventional commits (`feat:`, `fix:`, …) keep the
-log readable. Run the gates before pushing; CI enforces them anyway.
+Issues and PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Conventional
+commits (`feat:`, `fix:`, …) keep the log readable. Run the gates before
+pushing; CI enforces them anyway.
 
 ## License
 

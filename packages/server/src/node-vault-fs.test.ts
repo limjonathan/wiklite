@@ -76,3 +76,36 @@ describe("NodeVaultFs", () => {
 function vaultPath(): string {
 	return vaultRoot
 }
+
+describe("NodeVaultFs symlink containment", () => {
+	it("refuses to read, write or delete through a symlink that escapes the vault", async () => {
+		const outside = await mkdtemp(path.join(os.tmpdir(), "wiklite-outside-"))
+		await writeFile(path.join(outside, "target.md"), "outside content")
+		const fsAdapter = makeFs()
+		const linkPath = path.join(vaultRoot, "escape.md")
+		await (await import("node:fs/promises")).symlink(path.join(outside, "target.md"), linkPath)
+
+		await expect(fsAdapter.readFile(vaultRoot, "escape.md")).rejects.toBeInstanceOf(NotePathError)
+		await expect(fsAdapter.writeFile(vaultRoot, "escape.md", "pwned")).rejects.toBeInstanceOf(
+			NotePathError,
+		)
+		await expect(fsAdapter.deleteFile(vaultRoot, "escape.md")).rejects.toBeInstanceOf(NotePathError)
+		await rm(linkPath, { force: true })
+		await rm(outside, { recursive: true, force: true })
+	})
+
+	it("allows symlinks that stay inside the vault", async () => {
+		const fsAdapter = makeFs()
+		const linkPath = path.join(vaultRoot, "alias.md")
+		await (await import("node:fs/promises")).symlink(path.join(vaultRoot, "top.md"), linkPath)
+		await expect(fsAdapter.readFile(vaultRoot, "alias.md")).resolves.toBe("top")
+		await rm(linkPath, { force: true })
+	})
+
+	it("creates parent directories for new notes inside the vault", async () => {
+		const fsAdapter = makeFs()
+		await fsAdapter.writeFile(vaultRoot, "fresh/dir/note.md", "# fresh")
+		await expect(fsAdapter.readFile(vaultRoot, "fresh/dir/note.md")).resolves.toBe("# fresh")
+		await rm(path.join(vaultRoot, "fresh"), { recursive: true, force: true })
+	})
+})

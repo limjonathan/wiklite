@@ -126,3 +126,47 @@ describe("HTTP API", () => {
 		expect(graphBody.edges).toContainEqual({ sourceId: "a.md", targetId: "b.md" })
 	})
 })
+
+describe("HTTP hardening", () => {
+	it("sets security headers on API responses", async () => {
+		const response = await app.inject({ method: "GET", url: "/api/health" })
+		expect(response.headers["x-content-type-options"]).toBe("nosniff")
+		expect(response.headers["x-frame-options"]).toBe("DENY")
+		expect(response.headers["referrer-policy"]).toBe("no-referrer")
+		expect(String(response.headers["content-security-policy"])).toContain("default-src 'self'")
+	})
+
+	it("rejects non-loopback host headers", async () => {
+		const response = await app.inject({
+			method: "GET",
+			url: "/api/health",
+			headers: { host: "evil.example.com" },
+		})
+		expect(response.statusCode).toBe(403)
+		expect(response.json()).toEqual({ error: "host header not allowed" })
+	})
+
+	it("accepts localhost and 127.0.0.1 hosts with any port", async () => {
+		for (const host of ["localhost:8080", "127.0.0.1:1", "[::1]:9000"]) {
+			const response = await app.inject({ method: "GET", url: "/api/health", headers: { host } })
+			expect(response.statusCode).toBe(200)
+		}
+	})
+
+	it("rejects oversized note ids", async () => {
+		const response = await app.inject({
+			method: "GET",
+			url: `/api/note?id=${"a".repeat(600)}.md`,
+		})
+		expect(response.statusCode).toBe(400)
+	})
+
+	it("rejects oversized bodies", async () => {
+		const response = await app.inject({
+			method: "PUT",
+			url: "/api/note?id=a.md",
+			payload: { content: "x".repeat(2_500_000) },
+		})
+		expect(response.statusCode).toBe(413)
+	})
+})
