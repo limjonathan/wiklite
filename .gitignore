@@ -6,6 +6,7 @@ coverage/
 # AI tooling artifacts (never commit)
 repomix-output.xml
 graphify-out/
+.playwright-mcp/
 
 # OS / editor
 .DS_Store

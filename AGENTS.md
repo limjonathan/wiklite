@@ -17,7 +17,19 @@ packages/
 │       └── errors.ts       # WikliteError hierarchy
 ├── server/  # Fastify REST + WS API, chokidar watcher, static serve (S8/S9)
 └── web/     # React 19 + Vite SPA: CM6 editor, palette, backlinks rail, Sigma graph (S10+)
+    └── src/
+        ├── components/   # Shell, NotePage, EditorPane, PreviewPane, CommandPalette, GraphPage
+        ├── lib/          # pure helpers: fuzzy, markdown (marked+DOMPurify), wikilink split/linkify
+        ├── editor/       # CM6 extensions: wikilink decorations, `[[` autocomplete, known-index state
+        └── state/        # VaultProvider (notes/live deltas/save), hash router
 ```
+
+## Testing notes
+
+- Default vitest environment is `node`. DOM-only tests opt in per file with
+  `// @vitest-environment jsdom` (jsdom is a root devDependency).
+- Pure logic (parsing, fuzzy scoring, wikilink splitting) must stay DOM-free so
+  it runs in `node`; DOM code lives in `lib/preview-linkify.ts` and components.
 
 ## Commands
 
@@ -66,7 +78,6 @@ Before multi-file work, regenerate AI indexes if stale vs last commit:
 
 ```bash
 npx repomix . --output repomix-output.xml
-graphify update . --no-cluster && graphify cluster-only .   # optional
 ```
 
 Both artifacts are gitignored. Query them instead of reading files one by one.

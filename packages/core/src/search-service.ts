@@ -6,6 +6,7 @@ interface EngineDocument {
 	title: string
 	headings: string
 	body: string
+	tags: string
 }
 
 export interface SearchHit {
@@ -24,6 +25,7 @@ function toDocument(record: NoteRecord): EngineDocument {
 		title: record.title,
 		headings: record.headings.join(" "),
 		body: record.body,
+		tags: record.tags.join(" "),
 	}
 }
 
@@ -33,7 +35,7 @@ export class SearchService {
 
 	constructor() {
 		this.engine = new MiniSearch<EngineDocument>({
-			fields: ["title", "headings", "body"],
+			fields: ["title", "headings", "tags", "body"],
 			storeFields: ["title"],
 			extractField: (document, fieldName) =>
 				String(document[fieldName as keyof EngineDocument] ?? ""),

@@ -76,4 +76,17 @@ describe("SearchService", () => {
 		const suggestions = service.suggest("me")
 		expect(suggestions.length).toBeGreaterThan(0)
 	})
+
+	it("indexes frontmatter and inline tags", () => {
+		const service = new SearchService()
+		service.rebuild([
+			record("tagged.md", "---\ntags: [pkm, zettelkasten]\n---\n\nbody about gardening"),
+			record("inline.md", "mentions #devops somewhere"),
+			record("plain.md", "nothing here"),
+		])
+		expect(service.search("pkm").map((hit) => hit.id)).toEqual(["tagged.md"])
+		expect(service.search("zettelkasten").map((hit) => hit.id)).toEqual(["tagged.md"])
+		expect(service.search("devops").map((hit) => hit.id)).toEqual(["inline.md"])
+		expect(service.search("gardening").map((hit) => hit.id)).toEqual(["tagged.md"])
+	})
 })

@@ -26,14 +26,17 @@ SiYuan keeps a database. **wiklite** is the missing lightweight core:
 
 ## Features
 
-| | |
-|---|---|
-| 🔗 **Backlinks** | every incoming link with context snippet, live-updating |
-| ⚡ **Instant search** | `Ctrl+K` palette with fuzzy jump, commands & create-from-query |
-| 🕸️ **Graph view** | WebGL (Sigma.js) — smooth at thousands of notes |
-| ✍️ **Real editing** | CodeMirror 6, `[[` autocomplete, autosave, unresolved-link styling |
-| 📁 **Plain folders** | Obsidian-compatible wikilinks (`[[note]]`, `[[note\|alias]]`, `[[note#heading]]`) |
-| 🌿 **Passive git** | your repo, your rules — wiklite only reads status |
+|                         |                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| 🔗 **Backlinks**        | every incoming link with context snippet, live-updating                           |
+| 🔍 **Full-text search** | `Ctrl+K` palette — titles, headings, **tags** and body, fuzzy + typo-tolerant     |
+| 👁 **Rendered preview**  | GFM markdown in a sanitized (DOMPurify) view; wikilinks stay clickable            |
+| 🕸️ **Graph view**       | WebGL (Sigma.js) — smooth at thousands of notes                                   |
+| ✍️ **Real editing**     | CodeMirror 6, `[[` autocomplete, autosave, unresolved-link styling                |
+| 📁 **Plain folders**    | Obsidian-compatible wikilinks (`[[note]]`, `[[note\|alias]]`, `[[note#heading]]`) |
+| 🌿 **Passive git**      | your repo, your rules — wiklite only reads status                                 |
+
+![rendered preview with clickable wikilinks](docs/screenshots/preview.png)
 
 ## Quickstart
 
@@ -54,11 +57,13 @@ node packages/server/dist/cli.js serve ~/MyVault --port 8080
 
 ## Keyboard shortcuts
 
-| Keys | Action |
-|---|---|
-| `Ctrl/Cmd + K` | command palette — jump, search, create |
-| `Ctrl/Cmd + S` | save now (autosave runs after 800 ms idle) |
-| click a wikilink | open note — creates it first if it doesn't exist yet |
+| Keys               | Action                                                     |
+| ------------------ | ---------------------------------------------------------- |
+| `Ctrl/Cmd + K`     | command palette — content search, fuzzy jump, create       |
+| `Esc`              | close the palette                                          |
+| `Ctrl/Cmd + S`     | save now (autosave runs after 800 ms idle)                 |
+| `source`/`preview` | toggle rendered markdown; switching to preview saves first |
+| click a wikilink   | open note — creates it first if it doesn't exist yet       |
 
 ## Architecture
 
@@ -74,11 +79,11 @@ node packages/server/dist/cli.js serve ~/MyVault --port 8080
                                       └─────────────┘
 ```
 
-| Package | Role |
-|---|---|
-| [`packages/core`](packages/core) | pure domain logic — parser, link index, fuzzy search. Zero IO. |
-| [`packages/server`](packages/server) | Fastify API, file watcher, static serving, `wiklite` CLI |
-| [`packages/web`](packages/web) | React SPA — editor, palette, panels, graph |
+| Package                              | Role                                                           |
+| ------------------------------------ | -------------------------------------------------------------- |
+| [`packages/core`](packages/core)     | pure domain logic — parser, link index, fuzzy search. Zero IO. |
+| [`packages/server`](packages/server) | Fastify API, file watcher, static serving, `wiklite` CLI       |
+| [`packages/web`](packages/web)       | React SPA — editor, palette, panels, graph                     |
 
 ## Development
 

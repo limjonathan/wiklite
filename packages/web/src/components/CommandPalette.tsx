@@ -1,8 +1,12 @@
 import { type ReactElement, useEffect, useMemo, useRef, useState } from "react"
+import { api } from "../api/client.js"
 import { navigateToGraph, navigateToNote } from "../hooks/use-hash-route.js"
 import { fuzzyFilter } from "../lib/fuzzy.js"
 import { GRAPH_ROUTE } from "../state/router.js"
 import { useVault } from "../state/vault.js"
+
+const SERVER_SEARCH_MIN_CHARS = 2
+const SERVER_SEARCH_DEBOUNCE_MS = 140
 
 interface PaletteEntry {
 	id: string
@@ -15,11 +19,46 @@ export function CommandPalette({ onClose }: { onClose: () => void }): ReactEleme
 	const vault = useVault()
 	const [query, setQuery] = useState("")
 	const [selected, setSelected] = useState(0)
+	const [contentHits, setContentHits] = useState<readonly { id: string; title: string }[]>([])
 	const inputRef = useRef<HTMLInputElement>(null)
 
 	useEffect(() => {
 		inputRef.current?.focus()
 	}, [])
+
+	useEffect(() => {
+		const onKeyDown = (event: KeyboardEvent): void => {
+			if (event.key !== "Escape") return
+			event.preventDefault()
+			onClose()
+		}
+		window.addEventListener("keydown", onKeyDown)
+		return () => window.removeEventListener("keydown", onKeyDown)
+	}, [onClose])
+
+	useEffect(() => {
+		const trimmed = query.trim()
+		if (trimmed.length < SERVER_SEARCH_MIN_CHARS) {
+			setContentHits([])
+			return
+		}
+		let cancelled = false
+		const timer = window.setTimeout(() => {
+			api
+				.search(trimmed, 12)
+				.then((response) => {
+					if (!cancelled)
+						setContentHits(response.hits.map((hit) => ({ id: hit.id, title: hit.title })))
+				})
+				.catch(() => {
+					if (!cancelled) setContentHits([])
+				})
+		}, SERVER_SEARCH_DEBOUNCE_MS)
+		return () => {
+			cancelled = true
+			window.clearTimeout(timer)
+		}
+	}, [query])
 
 	const entries = useMemo<PaletteEntry[]>(() => {
 		const commands: PaletteEntry[] = [
@@ -49,10 +88,28 @@ export function CommandPalette({ onClose }: { onClose: () => void }): ReactEleme
 			hint: summary.id,
 			run: () => navigateToNote(summary.id),
 		}))
+
+		const seen = new Set<string>()
+		const notes: PaletteEntry[] = []
+		const push = (entry: PaletteEntry, hint: string): void => {
+			if (seen.has(entry.id)) return
+			seen.add(entry.id)
+			notes.push({ ...entry, hint })
+		}
+
+		for (const hit of contentHits) {
+			push(
+				{ id: hit.id, title: hit.title, run: () => navigateToNote(hit.id) },
+				`${hit.id} · content`,
+			)
+		}
+		for (const hit of fuzzyFilter(query, noteEntries, 12)) {
+			push(hit.item, hit.item.hint ?? "")
+		}
+
 		const filteredCommands = fuzzyFilter(query, commands, 3)
-		const filteredNotes = fuzzyFilter(query, noteEntries, 12)
-		return [...filteredCommands.map((hit) => hit.item), ...filteredNotes.map((hit) => hit.item)]
-	}, [query, vault.summaries, vault])
+		return [...filteredCommands.map((hit) => hit.item), ...notes.slice(0, 12)]
+	}, [query, vault.summaries, vault, contentHits])
 
 	useEffect(() => {
 		setSelected(0)
@@ -65,10 +122,6 @@ export function CommandPalette({ onClose }: { onClose: () => void }): ReactEleme
 	}
 
 	const onKeyDown = (event: React.KeyboardEvent): void => {
-		if (event.key === "Escape") {
-			onClose()
-			return
-		}
 		if (event.key === "ArrowDown") {
 			event.preventDefault()
 			setSelected((index) => Math.min(index + 1, entries.length - 1))

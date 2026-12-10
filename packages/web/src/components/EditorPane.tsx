@@ -2,7 +2,6 @@ import { EditorState } from "@codemirror/state"
 import { EditorView } from "@codemirror/view"
 import { type ReactElement, useEffect, useRef } from "react"
 
-import { api } from "../api/client.js"
 import type { NotePayloadDTO } from "../api/types.js"
 import { assembleEditor, knownIndexField, setKnownIndex } from "../editor/setup-editor.js"
 import { makeKnownIndex } from "../editor/wikilink-ranges.js"
@@ -23,16 +22,7 @@ export function EditorPane({ payload }: { payload: NotePayloadDTO }): ReactEleme
 	}
 
 	const saveNow = async (): Promise<void> => {
-		const view = viewRef.current
-		if (!view) return
-		vault.markSaving()
-		try {
-			await api.saveNote(payload.record.id, view.state.doc.toString())
-			vault.setDirty(false)
-			vault.markSaved()
-		} catch {
-			vault.markSaveError()
-		}
+		await vault.flushSave()
 	}
 
 	const scheduleAutosave = (): void => {
@@ -75,9 +65,11 @@ export function EditorPane({ payload }: { payload: NotePayloadDTO }): ReactEleme
 			}),
 		})
 		viewRef.current = view
+		vault.docSourceRef.current = () => view.state.doc.toString()
 
 		return () => {
 			clearAutosave()
+			vault.docSourceRef.current = null
 			view.destroy()
 			viewRef.current = null
 		}

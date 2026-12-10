@@ -2,6 +2,59 @@
 
 All notable changes to wiklite. Format: dated entries, conventional-commit style.
 
+## 2026-12-10 (P0 — honesty gaps closed)
+
+### feat — full-text search reachable from the UI (`feat`)
+
+- Palette now queries `/api/search` (debounced 140 ms, ≥2 chars) and merges
+  content hits ahead of client-side title matches, labelled `<path> · content`
+- Previously `/api/search` was implemented server-side but **never called** —
+  the palette only fuzzy-matched titles
+
+### feat — rendered markdown preview (`feat`)
+
+- `source` / `preview` toggle in the note header, persisted in localStorage
+- `lib/markdown.ts`: marked (GFM) → DOMPurify sanitize; forbids `style`,
+  `form`, `input`, `button` tags and `style`/`onerror`/`onload` attributes
+- `lib/wikilink-text.ts`: pure wikilink→segment splitter (unit-tested) handling
+  aliases, `#heading` anchors and embeds
+- `lib/preview-linkify.ts`: DOM tree-walk converting `[[…]]` into clickable
+  anchors, skipping `code`/`pre`/`a` subtrees so fenced links stay literal
+- Switching to preview flushes a save first (`vault.flushSave`), then the
+  editor unmounts — no unsaved edits can be lost across the toggle
+- `vault.tsx`: added `docSourceRef` + `flushSave()`; `EditorPane` registers its
+  doc reader and delegates saving through one code path
+
+### feat — tags are searchable (`feat`)
+
+- `SearchService` now indexes a `tags` field alongside title/headings/body, so
+  `#pkm` and frontmatter tags match (previously invisible to search)
+
+### fix — palette could not be closed by keyboard (`fix`)
+
+- Escape was only bound to the input; once focus moved to `body` the palette was
+  stuck open and blocked all clicks. Now a window-level listener closes it
+- Verified in-browser with focus explicitly blurred
+
+### fix — preview wikilinks never rendered (`fix`)
+
+- `dangerouslySetInnerHTML` plus a post-render effect gave two owners of the same
+  DOM: React re-applied the HTML and discarded the linkified anchors. Replaced
+  with a single effect that sets `innerHTML` and linkifies together
+
+### test
+
+- Added jsdom environment for DOM tests (`// @vitest-environment jsdom`, jsdom dep)
+- New coverage: wikilink splitting (10), markdown sanitization + linkify (9),
+  tag indexing (1)
+
+### Verification
+
+- `pnpm lint` ✓ · `pnpm typecheck` ✓ · `pnpm test` ✓ **144/144**
+- Browser-verified: preview renders GFM (headings/lists/tables/code), wikilinks
+  become anchors and navigate, palette finds a body-only word (`draws` → Graph),
+  Escape closes with focus on `body`, source⇄preview round-trip preserves content
+
 ## 2026-08-22 (README + publish)
 
 ### docs — README beautified (`docs`)
@@ -202,3 +255,7 @@ All notable changes to wiklite. Format: dated entries, conventional-commit style
 ### Verification
 
 - `pnpm lint` ✓ · `pnpm typecheck` ✓ · `pnpm test` ✓ 31/31
+
+## 2026-10-20 — Removed obsolete graphify workflow
+
+- Removed references to the purged graphify tooling; repomix and normal code navigation remain.

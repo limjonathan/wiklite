@@ -39,8 +39,10 @@ interface VaultContextValue {
 	markSaved: () => void
 	markSaveError: () => void
 	setDirty: (dirty: boolean) => void
+	flushSave: () => Promise<boolean>
 	currentIdRef: RefObject<string | null>
 	dirtyRef: RefObject<boolean>
+	docSourceRef: RefObject<(() => string) | null>
 }
 
 const VaultContext = createContext<VaultContextValue | null>(null)
@@ -75,6 +77,7 @@ export function VaultProvider({ children }: { children: ReactNode }): ReactNode 
 
 	const currentIdRef = useRef<string | null>(null)
 	const dirtyRef = useRef(false)
+	const docSourceRef = useRef<(() => string) | null>(null)
 	const treeRefreshTimer = useRef<number | undefined>(undefined)
 
 	const refreshTree = useCallback(async (): Promise<void> => {
@@ -130,6 +133,29 @@ export function VaultProvider({ children }: { children: ReactNode }): ReactNode 
 		setCurrent(null)
 		scheduleTreeRefresh()
 	}, [scheduleTreeRefresh])
+
+	const flushSave = useCallback(async (): Promise<boolean> => {
+		const id = currentIdRef.current
+		const readDoc = docSourceRef.current
+		if (!id || !readDoc) return false
+		const content = readDoc()
+		setSaveStatus("saving")
+		try {
+			await api.saveNote(id, content)
+			dirtyRef.current = false
+			setDirtyState(false)
+			setSaveStatus("saved")
+			setCurrent((previous) =>
+				previous && previous.record.id === id
+					? { ...previous, record: { ...previous.record, body: content } }
+					: previous,
+			)
+			return true
+		} catch {
+			setSaveStatus("error")
+			return false
+		}
+	}, [])
 
 	const applyEvent = useCallback(
 		(event: {
@@ -192,8 +218,10 @@ export function VaultProvider({ children }: { children: ReactNode }): ReactNode 
 				dirtyRef.current = next
 				setDirtyState(next)
 			},
+			flushSave,
 			currentIdRef,
 			dirtyRef,
+			docSourceRef,
 		}),
 		[
 			status,
@@ -207,6 +235,7 @@ export function VaultProvider({ children }: { children: ReactNode }): ReactNode 
 			openNote,
 			createAndOpen,
 			deleteCurrent,
+			flushSave,
 		],
 	)
 

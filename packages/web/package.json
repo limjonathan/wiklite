@@ -17,8 +17,10 @@
 		"@codemirror/state": "^6.5.2",
 		"@codemirror/view": "^6.36.8",
 		"codemirror": "^6.0.2",
+		"dompurify": "^3.5.1",
 		"graphology": "^0.26.0",
 		"graphology-layout-forceatlas2": "^0.10.1",
+		"marked": "^18.4.1",
 		"react": "^19.2.0",
 		"react-dom": "^19.2.0",
 		"sigma": "^3.0.2"
